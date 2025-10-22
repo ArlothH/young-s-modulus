@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>拉伸法测量金属丝杨氏模量计算器</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(90deg, #2c3e50, #4a6491);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 25px;
+        }
+        
+        .input-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 20px;
+        }
+        
+        .result-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eaeaea;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            border-color: #4a6491;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(74, 100, 145, 0.2);
+        }
+        
+        .unit {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+        
+        .calculate-btn {
+            background: linear-gradient(90deg, #4a6491, #2c3e50);
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+        
+        .result-box {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+        
+        .result-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2c3e50;
+            text-align: center;
+            margin: 15px 0;
+        }
+        
+        .result-label {
+            font-weight: 600;
+            color: #4a6491;
+        }
+        
+        .formula {
+            background-color: #f0f4f8;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            border-left: 4px solid #4a6491;
+        }
+        
+        .instructions {
+            background-color: #e8f4f8;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 25px;
+            border-left: 4px solid #2c3e50;
+        }
+        
+        .instructions h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .significant-digits {
+            color: #d35400;
+            font-weight: bold;
+        }
+        
+        .error-explanation {
+            background-color: #fff8e1;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid #ffa000;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .input-section, .result-section {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>拉伸法测量金属丝杨氏模量计算器</h1>
+            <p class="subtitle">大学物理实验数据处理工具 - 有效数字修正版</p>
+        </header>
+        
+        <div class="content">
+            <div class="input-section">
+                <h2>实验数据输入</h2>
+                <p style="margin-bottom: 20px; color: #666;">请使用国际标准单位输入以下测量数据：</p>
+                
+                <div class="form-group">
+                    <label for="D">标尺到反射镜镜面距离 D</label>
+                    <input type="number" id="D" step="0.001" min="0.001" placeholder="例如：1.5">
+                    <div class="unit">单位：米 (m)</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="L">金属丝原长 L</label>
+                    <input type="number" id="L" step="0.001" min="0.001" placeholder="例如：0.8">
+                    <div class="unit">单位：米 (m)</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="b">光杠杆常数 b</label>
+                    <input type="number" id="b" step="0.0001" min="0.0001" placeholder="例如：0.007">
+                    <div class="unit">单位：米 (m)</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="d">金属丝直径 d</label>
+                    <input type="number" id="d" step="0.000001" min="0.000001" placeholder="例如：0.0005">
+                    <div class="unit">单位：米 (m)</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="deltaX">每加1kg砝码金属丝伸长量 Δx</label>
+                    <input type="number" id="deltaX" step="0.000001" min="0.000001" placeholder="例如：0.0001">
+                    <div class="unit">单位：米 (m)</div>
+                </div>
+                
+                <button class="calculate-btn" onclick="calculate()">计算杨氏模量</button>
+                
+                <div class="instructions">
+                    <h3>使用说明</h3>
+                    <ul>
+                        <li>所有数据必须使用国际标准单位（米）输入</li>
+                        <li>金属丝直径d通常很小，注意单位换算（如0.5mm=0.0005m）</li>
+                        <li>伸长量Δx是每增加1kg砝码时金属丝的伸长量</li>
+                        <li>点击"计算杨氏模量"按钮后，结果将显示在右侧</li>
+                        <li>计算结果按照大学物理实验<span class="significant-digits">有效数字规则</span>进行修约</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="result-section">
+                <h2>计算结果</h2>
+                
+                <div class="formula">
+                    E = 8 × F × L × D / (π × d² × b × Δx)<br>
+                    其中 F = 1 × 9.8 = 9.8 N
+                </div>
+                
+                <div class="result-box">
+                    <div class="result-label">金属丝杨氏模量 E</div>
+                    <div class="result-value" id="E">--</div>
+                    <div class="unit">单位：帕斯卡 (Pa)</div>
+                </div>
+                
+                <div class="result-box">
+                    <div class="result-label">杨氏模量的不确定度 u(E)</div>
+                    <div class="result-value" id="uE">--</div>
+                    <div class="unit">单位：帕斯卡 (Pa)</div>
+                </div>
+                
+                <div class="result-box">
+                    <div class="result-label">杨氏模量的相对不确定度</div>
+                    <div class="result-value" id="uERelative">--</div>
+                    <div class="unit">无单位</div>
+                </div>
+                
+                <div class="error-explanation">
+                    <h3>有效数字规则说明</h3>
+                    <p>根据大学物理实验有效数字规则：</p>
+                    <ul>
+                        <li>不确定度保留1-2位有效数字</li>
+                        <li>杨氏模量的最后一位与不确定度的最后一位对齐</li>
+                        <li>相对不确定度保留1-2位有效数字</li>
+                        <li>本计算器使用<span class="significant-digits">橙色</span>标记有效数字部分</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 有效数字修约函数
+        function roundToSignificantFigures(num, n) {
+            if (num === 0) return 0;
+            const d = Math.ceil(Math.log10(Math.abs(num)));
+            const power = n - d;
+            const magnitude = Math.pow(10, power);
+            const shifted = Math.round(num * magnitude);
+            return shifted / magnitude;
+        }
+
+        // 计算不确定度的有效数字位数（1-2位）
+        function getUncertaintySignificantDigits(uncertainty) {
+            const firstDigit = Math.floor(uncertainty / Math.pow(10, Math.floor(Math.log10(uncertainty))));
+            // 如果首位数字是1或2，保留2位有效数字，否则保留1位
+            return (firstDigit <= 2) ? 2 : 1;
+        }
+
+        // 将数字格式化为科学计数法，并标记有效数字
+        function formatWithSignificantDigits(value, uncertainty) {
+            if (value === 0) return "0";
+            
+            // 确定不确定度的有效数字位数
+            const uncertaintyDigits = getUncertaintySignificantDigits(uncertainty);
+            
+            // 修约不确定度
+            const roundedUncertainty = roundToSignificantFigures(uncertainty, uncertaintyDigits);
+            
+            // 确定指数
+            const exponent = Math.floor(Math.log10(Math.abs(value)));
+            
+            // 修约值，使其与不确定度对齐
+            const uncertaintyExponent = Math.floor(Math.log10(Math.abs(roundedUncertainty)));
+            const roundingFactor = Math.pow(10, uncertaintyExponent);
+            const roundedValue = Math.round(value / roundingFactor) * roundingFactor;
+            
+            // 格式化为科学计数法
+            const coefficient = roundedValue / Math.pow(10, exponent);
+            const uncertaintyCoefficient = roundedUncertainty / Math.pow(10, exponent);
+            
+            // 确定系数的小数位数
+            const decimalPlaces = Math.max(0, exponent - uncertaintyExponent);
+            
+            // 返回格式化结果
+            const valueStr = coefficient.toFixed(decimalPlaces);
+            const uncertaintyStr = uncertaintyCoefficient.toFixed(decimalPlaces);
+            
+            // 标记有效数字部分
+            const significantValue = markSignificantDigits(valueStr, uncertaintyStr);
+            const significantUncertainty = markSignificantDigits(uncertaintyStr, uncertaintyStr);
+            
+            return {
+                value: significantValue + " × 10<sup>" + exponent + "</sup>",
+                uncertainty: significantUncertainty + " × 10<sup>" + exponent + "</sup>"
+            };
+        }
+
+        // 标记有效数字部分
+        function markSignificantDigits(valueStr, uncertaintyStr) {
+            // 确定不确定度的有效数字位数
+            let uncertaintyDigits = 0;
+            let decimalPointFound = false;
+            
+            for (let i = 0; i < uncertaintyStr.length; i++) {
+                const char = uncertaintyStr[i];
+                if (char === '.') {
+                    decimalPointFound = true;
+                } else if (char !== '0' || (decimalPointFound && uncertaintyDigits > 0)) {
+                    uncertaintyDigits++;
+                }
+            }
+            
+            // 标记值中的有效数字
+            let result = "";
+            let valueDigits = 0;
+            decimalPointFound = false;
+            
+            for (let i = 0; i < valueStr.length; i++) {
+                const char = valueStr[i];
+                if (char === '.') {
+                    decimalPointFound = true;
+                    result += char;
+                } else {
+                    if (char !== '0' || (decimalPointFound && valueDigits > 0)) {
+                        valueDigits++;
+                    }
+                    
+                    if (valueDigits <= uncertaintyDigits) {
+                        result += '<span class="significant-digits">' + char + '</span>';
+                    } else {
+                        result += char;
+                    }
+                }
+            }
+            
+            return result;
+        }
+
+        function calculate() {
+            // 获取输入值
+            const D = parseFloat(document.getElementById('D').value);
+            const L = parseFloat(document.getElementById('L').value);
+            const b = parseFloat(document.getElementById('b').value);
+            const d = parseFloat(document.getElementById('d').value);
+            const deltaX = parseFloat(document.getElementById('deltaX').value);
+            
+            // 验证输入
+            if (isNaN(D) || isNaN(L) || isNaN(b) || isNaN(d) || isNaN(deltaX) ||
+                D <= 0 || L <= 0 || b <= 0 || d <= 0 || deltaX <= 0) {
+                alert("请输入有效的正数数据！");
+                return;
+            }
+            
+            // 常数
+            const F = 9.8; // 1kg砝码的重力，单位：N
+            const pi = Math.PI;
+            
+            // 计算杨氏模量
+            const E = 8 * F * L * D / (pi * d * d * b * deltaX);
+            
+            // 计算不确定度（简化模型）
+            // 假设各测量值的相对不确定度均为1%
+            const relativeUncertainty = 0.01;
+            
+            // 根据公式 E = 8*F*L*D/(pi*d^2*b*Δx)
+            // 相对不确定度传播公式：u(E)/E = sqrt[(u(L)/L)^2 + (u(D)/D)^2 + (2*u(d)/d)^2 + (u(b)/b)^2 + (u(Δx)/Δx)^2]
+            const uERelative = Math.sqrt(
+                Math.pow(relativeUncertainty, 2) + // u(L)/L
+                Math.pow(relativeUncertainty, 2) + // u(D)/D
+                Math.pow(2 * relativeUncertainty, 2) + // 2*u(d)/d
+                Math.pow(relativeUncertainty, 2) + // u(b)/b
+                Math.pow(relativeUncertainty, 2)   // u(Δx)/Δx
+            );
+            
+            // 计算绝对不确定度
+            const uE = E * uERelative;
+            
+            // 使用有效数字规则格式化结果
+            const formattedResults = formatWithSignificantDigits(E, uE);
+            
+            // 显示结果
+            document.getElementById('E').innerHTML = formattedResults.value;
+            document.getElementById('uE').innerHTML = formattedResults.uncertainty;
+            
+            // 格式化相对不确定度
+            const roundedRelativeUncertainty = roundToSignificantFigures(uERelative, 2);
+            document.getElementById('uERelative').innerHTML = roundedRelativeUncertainty.toFixed(4);
+        }
+    </script>
+</body>
+</html>
